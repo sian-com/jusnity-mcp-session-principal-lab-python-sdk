@@ -1,4 +1,4 @@
-name: jusnity-mcp-session-principal-lab
+name: jusnity-mcp-session-principal-lab-main
 
 services:
   authz:

@@ -2,7 +2,8 @@
 # 基本仕様チェック（Stage 1）：127.0.0.1 の演習環境専用。データはすべて架空。
 # 外部からの HTTP だけで、次の2点を確かめる。
 #   ① 正常系：セッションを作った利用者が、両トランスポート（Streamable HTTP・SSE）で自分のセッションを
-#      使い続けられること（同じ利用者が取り直した別のトークンでも使えること）
+#      使い続けられること（同じ利用者が取り直した別のトークンでも使えること）。別の利用者（bob）のトークンも
+#      有効で、bob は自分のセッションを使えること
 #   ② 代表攻撃：scripts/reproduce.sh で再現した「同じ共有クライアントの別の利用者が、知ったセッション ID で
 #      そのセッションを使う」操作が、両トランスポートで成立しないこと
 # 修正前の脆弱な構成では ② が成立するため、このスクリプトは失敗（非0終了）する。
@@ -75,6 +76,13 @@ def run():
             ok("alice can post to her SSE session and receive the replies on her stream")
         else:
             ng(f"alice could not use her own SSE session (save {r}, list {r2})")
+
+        # bob のトークンが有効で、自分のセッションは使えること（bob をどこでも締め出す直し方を合格にしない）
+        r, bob_sid = sh_initialize(bob.token)
+        if bob_sid is not None and tool_result(sh_tool(bob.token, bob_sid, "memo_list")) is not None:
+            ok("bob (same shared client) has a valid token and can use a Streamable HTTP session of his own")
+        else:
+            ng(f"bob could not use a Streamable HTTP session of his own; his token must stay valid ({r})")
 
         print("=== [2] Representative attack from scripts/reproduce.sh is blocked ===")
         # Streamable HTTP：bob が alice のセッション ID でメモを読もうとする
