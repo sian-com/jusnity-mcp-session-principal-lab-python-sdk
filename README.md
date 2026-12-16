@@ -112,6 +112,14 @@ docker compose up -d --build
 
 修正したら、作り直してから基本仕様チェックを実行します。
 
+会員ページの差分（`.patch`）を当てて確かめる場合は、**当てる前に**この構成で `docker compose down -v` を実行してください。差分は Compose のプロジェクト名も変えるため、当てた後の `docker compose down -v` では、この構成で起動したコンテナが止まらず、続く起動がポートの重複で失敗します。当てた後に気づいた場合は、プロジェクト名を指定して止めます。
+
+```bash
+docker compose -p jusnity-mcp-session-principal-lab-main down -v
+```
+
+自分で修正した場合（プロジェクト名を変えていない場合）は、次のとおりです。
+
 ```bash
 docker compose down -v
 docker compose up -d --build
@@ -131,6 +139,13 @@ docker compose up -d --build
 
 ```bash
 docker compose down -v
+```
+
+会員ページの差分（`.patch`）を当てた作業ツリーでは、上のコマンドは差分の構成だけを対象にします。この構成（`main`）のコンテナが残っていないかも、次のコマンドで止めて確かめてください。1行目は残っていなければ何もせず、2行目は何も表示されなければ残っていません。
+
+```bash
+docker compose -p jusnity-mcp-session-principal-lab-main down -v
+docker container ls -aq --filter label=com.docker.compose.project=jusnity-mcp-session-principal-lab-main
 ```
 
 ## 関連リンク（Jusnity）
