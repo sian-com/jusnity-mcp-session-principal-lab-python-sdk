@@ -1,0 +1,24 @@
+name: jusnity-mcp-session-principal-lab
+
+services:
+  authz:
+    build: ./authz
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2).status == 200 else 1)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:${LAB_AUTH_PORT:-27221}:8000"
+
+  server:
+    build: ./server
+    environment:
+      INTROSPECT_URL: http://authz:8000/introspect
+      RESOURCE_SERVER_ID: lab-resource-server
+      RESOURCE_SERVER_SECRET: introspect-demo-secret
+    depends_on:
+      authz:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LAB_PORT:-27220}:8000"
